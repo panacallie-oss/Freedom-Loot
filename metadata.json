@@ -1,5 +1,5 @@
 {
-  "name": "Game & Survey Cash Rewards",
+  "name": "Freedom Loot",
   "description": "An interactive micro-earning platform where users complete feedback surveys, play playable reflex games, and redeem points for real gift cards.",
   "requestFramePermissions": ["camera", "microphone", "geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

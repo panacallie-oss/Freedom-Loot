@@ -43,7 +43,7 @@ export function ActiveVideoModal({ video, onClose, onComplete, soundMuted }: Act
 
   // Subtitle timeline for high immersion and narrative design
   const subtitles = [
-    { time: 15, text: "✨ Welcome to QUEST.LOOT Media Hub. This broadcast is sponsor-supported." },
+    { time: 15, text: "✨ Welcome to Freedom Loot Media Hub. This broadcast is sponsor-supported." },
     { time: 13, text: "🔋 Accelerate your cashout velocity with high-yield promotional trailers." },
     { time: 11, text: "💎 Guaranteed $1.00 USD instant credit will be unlocked." },
     { time: 8, text: "🚀 Ensure you keep this active tab open to track focus validation." },
@@ -214,12 +214,12 @@ export function ActiveVideoModal({ video, onClose, onComplete, soundMuted }: Act
   };
 
   return (
-    <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-start sm:items-center justify-center p-4 z-50 overflow-y-auto">
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.9 }}
-        className="bg-zinc-950 border-4 border-white w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl relative"
+        className="bg-zinc-950 border-4 border-white w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl relative my-auto"
       >
         {/* Top Header Rail */}
         <div className="flex items-center justify-between p-4 border-b border-zinc-900 bg-zinc-950 w-full">

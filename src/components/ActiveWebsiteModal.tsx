@@ -359,12 +359,12 @@ export function ActiveWebsiteModal({ website, onClose, onComplete, soundMuted }:
   };
 
   return (
-    <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-start sm:items-center justify-center p-4 z-50 overflow-y-auto">
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.9 }}
-        className="bg-zinc-950 border-4 border-white w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl relative flex flex-col my-5"
+        className="bg-zinc-950 border-4 border-white w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl relative flex flex-col my-auto"
       >
         {/* Core Browser Window Header Layout Wrapper */}
         <div className="bg-zinc-900 border-b-2 border-zinc-850 p-4 shrink-0 flex flex-col gap-3">

@@ -255,12 +255,12 @@ export function ActiveGameModal({ game, onClose, onComplete, multiplier = 1 }: A
   const progressRatio = game.type === "bubble" ? Math.min(bubblesPopped / clicksNeeded, 1) : 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="w-full max-w-xl overflow-hidden bg-zinc-950 rounded-3xl border-4 border-white shadow-[0_0_40px_rgba(16,185,129,0.15)] flex flex-col"
+        className="w-full max-w-xl overflow-hidden bg-zinc-950 rounded-3xl border-4 border-white shadow-[0_0_40px_rgba(16,185,129,0.15)] flex flex-col my-auto"
         id="game-modal-container"
       >
         {/* Game Title & Header Bar */}
@@ -281,7 +281,7 @@ export function ActiveGameModal({ game, onClose, onComplete, multiplier = 1 }: A
             <div className="flex items-center space-x-2">
               <Zap className="w-4 h-4 text-emerald-400 animate-pulse" />
               <span className="font-extrabold text-xs tracking-[0.15em] uppercase text-zinc-300 font-mono">
-                QUEST MINI-GAME
+                FREEDOM MINI-GAME
               </span>
             </div>
           </div>

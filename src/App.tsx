@@ -36,7 +36,9 @@ import {
   Sparkles,
   Volume2,
   VolumeX,
-  ShieldCheck
+  ShieldCheck,
+  Sun,
+  Moon
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -75,6 +77,24 @@ const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
 
 export default function App() {
   const [soundMuted, setSoundMuted] = useState(() => isMuted());
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    return (localStorage.getItem("quest_theme") as "dark" | "light") || "dark";
+  });
+
+  useEffect(() => {
+    const root = window.document.documentElement;
+    if (theme === "light") {
+      root.classList.add("light");
+    } else {
+      root.classList.remove("light");
+    }
+    localStorage.setItem("quest_theme", theme);
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    playSound("click");
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  };
 
   const handleToggleMute = () => {
     const newState = !soundMuted;
@@ -87,7 +107,7 @@ export default function App() {
 
   // Sync state with localStorage to persist payouts, transaction logs & check-ins
   const [profile, setProfile] = useState<UserProfile>(() => {
-    const cached = localStorage.getItem("quest_profile");
+    const cached = localStorage.getItem("quest_profile_v2");
     if (cached) {
       try {
         return JSON.parse(cached);
@@ -95,19 +115,19 @@ export default function App() {
         // Fallback
       }
     }
-    // High starting balances for satisfying PayPal cashout test experience
+    // Real starting balance set to zero for clean production operations
     return {
       name: "Allie Panac",
-      points: 8500, // Starts with $8.50 USD to easily try cashing out $5 right away!
-      totalEarned: 13500,
-      totalWithdrawn: 5000,
-      streakDays: 4,
+      points: 0,
+      totalEarned: 0,
+      totalWithdrawn: 0,
+      streakDays: 0,
       lastCheckIn: null
     };
   });
 
   const [transactions, setTransactions] = useState<Transaction[]>(() => {
-    const cached = localStorage.getItem("quest_transactions");
+    const cached = localStorage.getItem("quest_transactions_v2");
     if (cached) {
       try {
         return JSON.parse(cached);
@@ -115,33 +135,7 @@ export default function App() {
         // Fallback
       }
     }
-    return [
-      {
-        id: "tx_init_1",
-        type: "game",
-        title: "Neon Bubble Popper Challenge Complete",
-        amount: 350,
-        timestamp: new Date(Date.now() - 3600000 * 2).toISOString(),
-        status: "Completed"
-      },
-      {
-        id: "tx_init_2",
-        type: "survey",
-        title: "Daily App Habit Research Opinion",
-        amount: 400,
-        timestamp: new Date(Date.now() - 3600000 * 5).toISOString(),
-        status: "Completed"
-      },
-      {
-        id: "tx_init_3",
-        type: "redeem",
-        title: "PayPal $5.00 Transfer Cashout",
-        amount: -5000,
-        timestamp: new Date(Date.now() - 3600000 * 24).toISOString(),
-        status: "Completed",
-        code: "PAY-PRO-403912X"
-      }
-    ];
+    return [];
   });
 
   const [surveys, setSurveys] = useState<Survey[]>(() => {
@@ -212,11 +206,11 @@ export default function App() {
 
   // Persist State Updates
   useEffect(() => {
-    localStorage.setItem("quest_profile", JSON.stringify(profile));
+    localStorage.setItem("quest_profile_v2", JSON.stringify(profile));
   }, [profile]);
 
   useEffect(() => {
-    localStorage.setItem("quest_transactions", JSON.stringify(transactions));
+    localStorage.setItem("quest_transactions_v2", JSON.stringify(transactions));
   }, [transactions]);
 
   useEffect(() => {
@@ -515,7 +509,7 @@ export default function App() {
   };
 
   // PAYPAL CASHOUT REDEEM EXECUTION
-  const handlePayPalRedeem = (reward: RewardItem, emailAddress: string) => {
+  const handlePayPalRedeem = (reward: RewardItem, emailAddress: string, customTxCode?: string) => {
     setProfile(prev => ({
       ...prev,
       points: Math.max(0, prev.points - reward.pointsCost),
@@ -523,18 +517,27 @@ export default function App() {
     }));
 
     const randomID = Math.floor(100000 + Math.random() * 900000);
+    const isVirtualCard = customTxCode?.startsWith("VRT-");
+    
     const newTx: Transaction = {
       id: `tx_pay_${Date.now()}`,
       type: "redeem",
-      title: `PayPal Instant Deposit (${emailAddress})`,
+      title: isVirtualCard
+        ? `Virtual Debit Card (${emailAddress})`
+        : `PayPal Instant Deposit (${emailAddress})`,
       amount: -reward.pointsCost,
       timestamp: new Date().toISOString(),
       status: "Completed",
-      code: `PAY-PRO-${randomID}X`
+      code: customTxCode || `PAY-PRO-${randomID}X`
     };
 
     setTransactions(prev => [newTx, ...prev]);
-    triggerHudNotification(`🏦 PAYPAL DISBURSEMENT INITIATED: $${reward.cashValue.toFixed(2)} USD transfer dispatched!`);
+    
+    if (isVirtualCard) {
+      triggerHudNotification(`💳 VIRTUAL DEBIT CARD ISSUED: $${reward.cashValue.toFixed(2)} USD card minted!`);
+    } else {
+      triggerHudNotification(`🏦 PAYPAL DISBURSEMENT INITIATED: $${reward.cashValue.toFixed(2)} USD transfer dispatched!`);
+    }
   };
 
   // Helper arrays for categorizing items according to user request
@@ -761,9 +764,30 @@ export default function App() {
                 </>
               )}
             </button>
+            <span className="text-zinc-700 font-mono text-[10px]">•</span>
+            <button
+              id="theme-toggle-header"
+              onClick={handleToggleTheme}
+              className={`text-[10px] font-mono tracking-wider uppercase font-bold px-2 py-0.5 rounded flex items-center gap-1.5 transition-all cursor-pointer ${
+                theme === "light"
+                  ? "bg-zinc-900 border border-zinc-800 text-zinc-500 hover:text-zinc-700"
+                  : "bg-zinc-850 text-amber-500 border border-zinc-750 hover:border-amber-400 hover:text-amber-300"
+              }`}
+              title={theme === "light" ? "Switch to Dark Theme" : "Switch to Light Theme"}
+            >
+              {theme === "light" ? (
+                <>
+                  <Sun className="w-3 h-3 text-amber-650" /> [LIGHT ACTIVE]
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3 h-3 text-zinc-400" /> [DARK ACTIVE]
+                </>
+              )}
+            </button>
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tighter leading-none font-mono text-white">
-            QUEST<span className="text-emerald-500">.LOOT</span>
+            FREEDOM<span className="text-emerald-500">.LOOT</span>
           </h1>
           <p className="text-zinc-400 text-xs md:text-sm tracking-tight mt-1 max-w-md">
             The ultimate absolute high-payout gaming & survey ledger. Earn real PayPal coordinates with every challenge.
@@ -819,7 +843,7 @@ export default function App() {
                 HIGHEST PAYOUT GUARANTEE
               </h2>
               <p className="text-zinc-400 text-xs max-w-xl leading-relaxed">
-                We aggregate top enterprise opinion models & interactive reflex nodes. Use the filters below to browse optimized items. Your initial wallet balance consists of <span className="font-semibold text-emerald-400">$8.50 USD</span>. Complete a single survey to hit the $5.00 PayPal cash-out limit immediately!
+                We aggregate top enterprise opinion models & interactive reflex nodes. Use the filters below to browse optimized items. Build your wallet balance inside our transparent ledger and cash out instantly as soon as you hit the $5.00 PayPal limit!
               </p>
             </div>
 
@@ -1428,7 +1452,7 @@ export default function App() {
           <span className="text-zinc-800">|</span>
           <span className="text-zinc-300">PayPal Verified</span>
           <span>Terms</span>
-          <span>Quest.Loot System Hub</span>
+          <span>Freedom Loot System Hub</span>
         </div>
       </footer>
 
